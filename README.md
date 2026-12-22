@@ -4,9 +4,8 @@ Fine-tune Qwen models for Text-to-SQL generation using the Spider dataset, optim
 
 ## 🎯 Results
 
-- **Base Qwen-0.5B**: ~20% accuracy on Spider dataset
-- **Fine-tuned**: ~35-50% accuracy 
 - **Training Time**: 20-30 minutes on RTX 3060
+- **Accuracy**: not yet measured on the full Spider validation set (1,034 questions). `compare_models.py` compares the base and fine-tuned models by exact match on the first 20 questions, which is only a quick check.
 
 ## 📋 Prerequisites
 
@@ -157,7 +156,7 @@ Run the comparison script to evaluate improvements:
 python3 compare_models.py
 ```
 
-**Sample Output:**
+**Output format** (illustrative, not a recorded result):
 ```
 Example 1: Show all customers from New York
 Ground Truth SQL: SELECT * FROM customers WHERE city = 'New York'
