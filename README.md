@@ -9,7 +9,7 @@ Fine-tune Qwen models for Text-to-SQL generation using the Spider dataset, optim
 
 ## 📋 Prerequisites
 
-- Python 3.8+
+- Python 3.11+ (required by LLaMA Factory)
 - CUDA-compatible GPU (6GB+ VRAM recommended)
 - 16GB+ system RAM
 
@@ -19,30 +19,33 @@ Fine-tune Qwen models for Text-to-SQL generation using the Spider dataset, optim
 
 ```bash
 # Clone this repository
-git clone https://github.com/rzeta-10/text2sql-finetuning
-cd text2sql-finetuning
+git clone https://github.com/rzeta-10/Text2SQL_Fine_Tuning.git
+cd Text2SQL_Fine_Tuning
 
-# Install dependencies
-pip install -r requirements.txt
+# Install LLaMA Factory (also installs torch, transformers and datasets)
+git clone --depth 1 https://github.com/hiyouga/LLaMA-Factory.git
+pip install -e ./LLaMA-Factory
 
-# Install LLaMA Factory
-git clone https://github.com/hiyouga/LLaMA-Factory.git
-cd LLaMA-Factory
-pip install -e .
-cd ..
+# Needed for 4-bit quantization
+pip install bitsandbytes
 ```
+
+Run all the commands below from the root of this repository.
 
 ### 2. Prepare Dataset
 
 ```bash
-# Download and format Spider dataset
-python3 prepare_spider_data.py
+# Optional: the formatted Spider files are already in text2sql/
+(cd text2sql && python3 prepare_spider_data.py)
+
+# Tell LLaMA Factory where the "spider" dataset is
+echo '{"spider": {"file_name": "spider_train.json"}}' > text2sql/dataset_info.json
 ```
 
 ### 3. Fine-tune Model
 
 ```bash
-llamafactory-cli train text2sql/text2sql_config.yaml
+llamafactory-cli train text2sql/text2sql_config.yaml dataset_dir=text2sql
 ```
 
 ### 4. Export Fine-tuned Model
@@ -50,7 +53,7 @@ llamafactory-cli train text2sql/text2sql_config.yaml
 ```bash
 llamafactory-cli export \
     --model_name_or_path Qwen/Qwen2.5-0.5B-Instruct \
-    --adapter_name_or_path ./saves/qwen-0.5b-text2sql \
+    --adapter_name_or_path ./saves/qwen-0.5b-text2sql-rtx3060 \
     --template qwen \
     --finetuning_type lora \
     --export_dir ./exports/qwen-0.5b-text2sql-merged \
@@ -61,13 +64,13 @@ llamafactory-cli export \
 ### 5. Test Your Model
 
 ```bash
-python3 compare_models.py
+python3 text2sql/compare_models.py
 ```
 
 ## 📁 Repository Structure
 
 ```
-text2sql-finetuning/
+Text2SQL_Fine_Tuning/
 ├── README.md
 ├── text2sql/
 │   ├── compare_models.py
@@ -153,7 +156,7 @@ for question in questions:
 Run the comparison script to evaluate improvements:
 
 ```bash
-python3 compare_models.py
+python3 text2sql/compare_models.py
 ```
 
 **Output format** (illustrative, not a recorded result):
